@@ -1,0 +1,16 @@
+# Operating System Files
+.DS_Store
+Thumbs.db
+
+# IDE Files
+.vscode/
+.idea/
+
+# Node & Build Outputs
+node_modules/
+dist/
+build/
+
+# Environment & Logs
+.env
+*.log

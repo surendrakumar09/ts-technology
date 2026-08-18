@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Job-Oriented IT Courses | TS Software Solutions Ananthapur</title>
+    <meta name="description" content="Explore job-ready software courses in Ramnagar, Ananthapur. Python Full Stack, Java, Software Testing, Data Science, Cloud & Cyber Security.">
+    <meta name="keywords" content="IT courses in Ananthapur, Python course in Ananthapur, Full Stack course in Ananthapur, Software testing course in Ananthapur">
+    <link rel="canonical" href="https://tssoftwaresolutions.in/courses.html">
+
+    <!-- Favicon -->
+    <link rel="icon" href="assets/logos/favicon.svg" type="image/svg+xml">
+    
+    <!-- Google Fonts & FontAwesome -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <!-- Stylesheet -->
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+    <!-- Announcement Bar Ticker -->
+    <div class="top-announcement-bar">
+        <div class="ticker-wrapper">
+            <div class="ticker-track">
+                <span><i class="fa-solid fa-graduation-cap"></i> 3000+ Students Placed in Top IT Companies</span>
+                <span class="dot">•</span>
+                <span><i class="fa-solid fa-briefcase"></i> Dedicated Job Assistance for Every Enrolled Student</span>
+                <span class="dot">•</span>
+                <span><i class="fa-solid fa-bolt"></i> Courses Completed in 30–60 Days — Get Placed Fast</span>
+                <span class="dot">•</span>
+                <span><i class="fa-solid fa-phone"></i> Call Us: +91 80080 66034</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Navigation Header -->
+    <header class="navbar" id="navbar">
+        <div class="container nav-container">
+            <a href="index.html" class="brand-logo">
+                <img src="assets/logos/logo.jpg" alt="TS Software Technology" class="logo-img">
+            </a>
+
+            <nav class="nav-links" id="nav-links">
+                <a href="index.html" class="nav-link">Home</a>
+                <a href="about.html" class="nav-link">About Us</a>
+                <a href="courses.html" class="nav-link active">Courses</a>
+                <a href="placements.html" class="nav-link">Placements</a>
+                <a href="careers.html" class="nav-link">Careers</a>
+                <a href="contact.html" class="nav-link">Contact</a>
+            </nav>
+
+            <div class="nav-actions">
+                <a href="tel:+918008066034" class="phone-link"><i class="fa-solid fa-phone"></i> +91 80080 66034</a>
+                <a href="contact.html#demo" class="btn btn-primary">Get Free Demo</a>
+                <button class="mobile-toggle" id="mobile-toggle" aria-label="Toggle Navigation">
+                    <i class="fa-solid fa-bars"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Page Hero Banner -->
+    <section class="page-hero">
+        <div class="container">
+            <div class="breadcrumb">
+                <a href="index.html">Home</a> <i class="fa-solid fa-chevron-right text-muted"></i> <span>Courses</span>
+            </div>
+            <h1 class="page-hero-title">Explore Our Career-Focused <span class="gradient-text">Courses</span></h1>
+            <p class="section-subtitle">High-demand technical programs with hands-on live projects and guaranteed placement support in Ananthapur.</p>
+        </div>
+    </section>
+
+    <!-- Courses Catalogue Section -->
+    <section>
+        <div class="container">
+            <!-- Filter & Search Bar -->
+            <div class="courses-filter-bar">
+                <div class="filter-buttons">
+                    <button class="filter-btn active" data-filter="all">All Courses</button>
+                    <button class="filter-btn" data-filter="Development">Development</button>
+                    <button class="filter-btn" data-filter="Data & AI">Data & AI</button>
+                    <button class="filter-btn" data-filter="Testing">Testing</button>
+                    <button class="filter-btn" data-filter="Cyber Security">Cyber Security</button>
+                    <button class="filter-btn" data-filter="Cloud">Cloud</button>
+                    <button class="filter-btn" data-filter="Marketing">Marketing</button>
+                </div>
+
+                <div class="search-box-wrap">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                    <input type="text" id="courseSearch" class="search-input" placeholder="Search courses by name or skill...">
+                </div>
+            </div>
+
+            <!-- Courses Grid -->
+            <div class="courses-grid" id="coursesGrid">
+                <!-- Course 1: Python Full Stack -->
+                <div class="course-card glass-card" data-category="Development">
+                    <div class="course-badge">Top Choice</div>
+                    <div class="course-icon-wrap"><i class="fa-solid fa-code"></i></div>
+                    <h3 class="course-title">Python Full Stack Development</h3>
+                    <div class="course-duration"><i class="fa-regular fa-clock"></i> 60 Days Duration</div>
+                    <p class="course-desc">Master Python 3, Django, REST APIs, ReactJS frontend, PostgreSQL, and Git version control.</p>
+                    <ul class="course-highlights">
+                        <li><i class="fa-solid fa-check text-green"></i> <strong>Skills:</strong> Python, Django, React, SQL</li>
+                        <li><i class="fa-solid fa-user-gear text-cyan"></i> <strong>Roles:</strong> Full Stack Dev, Python Developer</li>
+                    </ul>
+                    <div class="course-card-actions">
+                        <a href="course-details.html?course=python-full-stack" class="btn btn-outline">View Details</a>
+                        <button class="btn btn-primary" onclick="openDemoModal()">Enroll / Free Demo</button>
+                    </div>
+                </div>
+
+                <!-- Course 2: Java Full Stack -->
+                <div class="course-card glass-card" data-category="Development">
+                    <div class="course-badge badge-popular">Enterprise</div>
+                    <div class="course-icon-wrap"><i class="fa-brands fa-java"></i></div>
+                    <h3 class="course-title">Java Full Stack Development</h3>
+                    <div class="course-duration"><i class="fa-regular fa-clock"></i> 60 Days Duration</div>
+                    <p class="course-desc">Master Core Java 17, Spring Boot Microservices, Hibernate ORM, React/Angular, and MySQL.</p>
+                    <ul class="course-highlights">
+                        <li><i class="fa-solid fa-check text-green"></i> <strong>Skills:</strong> Java, Spring Boot, React, MySQL</li>
+                        <li><i class="fa-solid fa-user-gear text-cyan"></i> <strong>Roles:</strong> Java Engineer, Backend Dev</li>
+                    </ul>
+                    <div class="course-card-actions">
+                        <a href="course-details.html?course=java-full-stack" class="btn btn-outline">View Details</a>
+                        <button class="btn btn-primary" onclick="openDemoModal()">Enroll / Free Demo</button>
+                    </div>
+                </div>
+
+                <!-- Course 3: Data Science -->
+                <div class="course-card glass-card" data-category="Data & AI">
+                    <div class="course-badge badge-popular">High Salary</div>
+                    <div class="course-icon-wrap"><i class="fa-solid fa-chart-pie"></i></div>
+                    <h3 class="course-title">Data Science</h3>
+                    <div class="course-duration"><i class="fa-regular fa-clock"></i> 60 Days Duration</div>
+                    <p class="course-desc">Python, NumPy, Pandas, Data Cleaning, Data Analysis, Statistics, SQL, and Machine Learning basics.</p>
+                    <ul class="course-highlights">
+                        <li><i class="fa-solid fa-check text-green"></i> <strong>Skills:</strong> Python, Stats, Pandas, SQL, Power BI</li>
+                        <li><i class="fa-solid fa-user-gear text-cyan"></i> <strong>Roles:</strong> Data Analyst, Data Scientist</li>
+                    </ul>
+                    <div class="course-card-actions">
+                        <a href="course-details.html?course=data-science-ai" class="btn btn-outline">View Details</a>
+                        <button class="btn btn-primary" onclick="openDemoModal()">Enroll / Free Demo</button>
+                    </div>
+                </div>
+
+                <!-- Course 4: Artificial Intelligence & Machine Learning -->
+                <div class="course-card glass-card" data-category="Data & AI">
+                    <div class="course-badge">Next-Gen Tech</div>
+                    <div class="course-icon-wrap"><i class="fa-solid fa-brain"></i></div>
+                    <h3 class="course-title">Artificial Intelligence & Machine Learning</h3>
+                    <div class="course-duration"><i class="fa-regular fa-clock"></i> 60 Days Duration</div>
+                    <p class="course-desc">Supervised & Unsupervised ML, Model Evaluation, Neural Networks, AI Concepts, and Scikit-Learn.</p>
+                    <ul class="course-highlights">
+                        <li><i class="fa-solid fa-check text-green"></i> <strong>Skills:</strong> Machine Learning, Neural Networks</li>
+                        <li><i class="fa-solid fa-user-gear text-cyan"></i> <strong>Roles:</strong> AI Engineer, ML Specialist</li>
+                    </ul>
+                    <div class="course-card-actions">
+                        <a href="course-details.html?course=ai-ml" class="btn btn-outline">View Details</a>
+                        <button class="btn btn-primary" onclick="openDemoModal()">Enroll / Free Demo</button>
+                    </div>
+                </div>
+
+                <!-- Course 5: Cyber Security -->
+                <div class="course-card glass-card" data-category="Cyber Security">
+                    <div class="course-badge badge-popular">High Security</div>
+                    <div class="course-icon-wrap"><i class="fa-solid fa-shield-halved"></i></div>
+                    <h3 class="course-title">Cyber Security</h3>
+                    <div class="course-duration"><i class="fa-regular fa-clock"></i> 60 Days Duration</div>
+                    <p class="course-desc">Networking, Kali Linux, Threat Detection, Penetration Testing, Wireshark, Metasploit & SOC fundamentals.</p>
+                    <ul class="course-highlights">
+                        <li><i class="fa-solid fa-check text-green"></i> <strong>Skills:</strong> Kali Linux, Wireshark, Burp Suite</li>
+                        <li><i class="fa-solid fa-user-gear text-cyan"></i> <strong>Roles:</strong> SOC Analyst, Security Analyst</li>
+                    </ul>
+                    <div class="course-card-actions">
+                        <a href="course-details.html?course=cyber-security" class="btn btn-outline">View Details</a>
+                        <button class="btn btn-primary" onclick="openDemoModal()">Enroll / Free Demo</button>
+                    </div>
+                </div>
+
+                <!-- Course 6: Web Development -->
+                <div class="course-card glass-card" data-category="Development">
+                    <div class="course-badge">Beginner Friendly</div>
+                    <div class="course-icon-wrap"><i class="fa-solid fa-layer-group"></i></div>
+                    <h3 class="course-title">Web Development</h3>
+                    <div class="course-duration"><i class="fa-regular fa-clock"></i> 45 Days Duration</div>
+                    <p class="course-desc">HTML5, CSS3, JavaScript ES6+, Responsive Design, Flexbox, Grid, Git, and Modern Web APIs.</p>
+                    <ul class="course-highlights">
+                        <li><i class="fa-solid fa-check text-green"></i> <strong>Skills:</strong> HTML5, CSS3, JS ES6+, Responsive UI</li>
+                        <li><i class="fa-solid fa-user-gear text-cyan"></i> <strong>Roles:</strong> Web Developer, Frontend Engineer</li>
+                    </ul>
+                    <div class="course-card-actions">
+                        <a href="course-details.html?course=web-development" class="btn btn-outline">View Details</a>
+                        <button class="btn btn-primary" onclick="openDemoModal()">Enroll / Free Demo</button>
+                    </div>
+                </div>
+
+                <!-- Course 7: Digital Marketing -->
+                <div class="course-card glass-card" data-category="Marketing">
+                    <div class="course-badge">High Growth</div>
+                    <div class="course-icon-wrap"><i class="fa-solid fa-bullhorn"></i></div>
+                    <h3 class="course-title">Digital Marketing</h3>
+                    <div class="course-duration"><i class="fa-regular fa-clock"></i> 30 Days Duration</div>
+                    <p class="course-desc">Search Engine Optimization (SEO), Social Media Marketing, Google Ads, GA4 Analytics, & AI Marketing.</p>
+                    <ul class="course-highlights">
+                        <li><i class="fa-solid fa-check text-green"></i> <strong>Skills:</strong> SEO, Google Ads, Meta Ads, GA4</li>
+                        <li><i class="fa-solid fa-user-gear text-cyan"></i> <strong>Roles:</strong> Digital Marketing Exec, SEO Specialist</li>
+                    </ul>
+                    <div class="course-card-actions">
+                        <a href="course-details.html?course=digital-marketing" class="btn btn-outline">View Details</a>
+                        <button class="btn btn-primary" onclick="openDemoModal()">Enroll / Free Demo</button>
+                    </div>
+                </div>
+
+                <!-- Course 8: Cloud Computing -->
+                <div class="course-card glass-card" data-category="Cloud">
+                    <div class="course-badge">Cloud Leader</div>
+                    <div class="course-icon-wrap"><i class="fa-solid fa-cloud"></i></div>
+                    <h3 class="course-title">Cloud Computing</h3>
+                    <div class="course-duration"><i class="fa-regular fa-clock"></i> 60 Days Duration</div>
+                    <p class="course-desc">Cloud Fundamentals, AWS EC2, S3, Networking, Security, Containerization with Docker & Deployment.</p>
+                    <ul class="course-highlights">
+                        <li><i class="fa-solid fa-check text-green"></i> <strong>Skills:</strong> AWS EC2/S3, Docker, Security, VPC</li>
+                        <li><i class="fa-solid fa-user-gear text-cyan"></i> <strong>Roles:</strong> Cloud Engineer, AWS Associate</li>
+                    </ul>
+                    <div class="course-card-actions">
+                        <a href="course-details.html?course=cloud-computing" class="btn btn-outline">View Details</a>
+                        <button class="btn btn-primary" onclick="openDemoModal()">Enroll / Free Demo</button>
+                    </div>
+                </div>
+
+                <!-- Course 9: Software Testing -->
+                <div class="course-card glass-card" data-category="Testing">
+                    <div class="course-badge">Fast Placement</div>
+                    <div class="course-icon-wrap"><i class="fa-solid fa-vial-circle-check"></i></div>
+                    <h3 class="course-title">Software Testing (Manual & Automation)</h3>
+                    <div class="course-duration"><i class="fa-regular fa-clock"></i> 45 Days Duration</div>
+                    <p class="course-desc">Manual Testing, Core Java, Selenium WebDriver, Postman API Testing, TestNG & Jira Defect Tracking.</p>
+                    <ul class="course-highlights">
+                        <li><i class="fa-solid fa-check text-green"></i> <strong>Skills:</strong> Selenium, Postman, Java, Jira</li>
+                        <li><i class="fa-solid fa-user-gear text-cyan"></i> <strong>Roles:</strong> QA Automation Engineer, Tester</li>
+                    </ul>
+                    <div class="course-card-actions">
+                        <a href="course-details.html?course=software-testing" class="btn btn-outline">View Details</a>
+                        <button class="btn btn-primary" onclick="openDemoModal()">Enroll / Free Demo</button>
+                    </div>
+                </div>
+
+                <!-- Course 10: Full Stack Development (MERN) -->
+                <div class="course-card glass-card" data-category="Development">
+                    <div class="course-badge">Popular</div>
+                    <div class="course-icon-wrap"><i class="fa-brands fa-react"></i></div>
+                    <h3 class="course-title">Full Stack Development (MERN)</h3>
+                    <div class="course-duration"><i class="fa-regular fa-clock"></i> 60 Days Duration</div>
+                    <p class="course-desc">MongoDB, Express.js, React.js, and Node.js with live real-time full stack cloud deployment.</p>
+                    <ul class="course-highlights">
+                        <li><i class="fa-solid fa-check text-green"></i> <strong>Skills:</strong> MERN Stack, JS ES6+, Node.js</li>
+                        <li><i class="fa-solid fa-user-gear text-cyan"></i> <strong>Roles:</strong> MERN Developer, Full Stack Engineer</li>
+                    </ul>
+                    <div class="course-card-actions">
+                        <a href="course-details.html?course=full-stack-development" class="btn btn-outline">View Details</a>
+                        <button class="btn btn-primary" onclick="openDemoModal()">Enroll / Free Demo</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer Section -->
+    <footer class="footer-section">
+        <div class="container">
+            <div class="grid-footer">
+                <div class="footer-col footer-brand">
+                    <a href="index.html" class="brand-logo mb-3">
+                        <img src="assets/logos/logo.jpg" alt="TS Software Technology" class="logo-img">
+                    </a>
+                    <p class="footer-desc">Ananthapur's premier software training and placement institute in Ramnagar.</p>
+                </div>
+                <div class="footer-col">
+                    <h4 class="footer-heading">Quick Links</h4>
+                    <ul class="footer-links">
+                        <li><a href="index.html">Home</a></li>
+                        <li><a href="about.html">About Us</a></li>
+                        <li><a href="courses.html">Courses</a></li>
+                        <li><a href="placements.html">Placements</a></li>
+                        <li><a href="careers.html">Careers</a></li>
+                        <li><a href="contact.html">Contact Us</a></li>
+                    </ul>
+                </div>
+                <div class="footer-col">
+                    <h4 class="footer-heading">Popular Courses</h4>
+                    <ul class="footer-links">
+                        <li><a href="course-details.html?course=python-full-stack">Python Full Stack</a></li>
+                        <li><a href="course-details.html?course=java-full-stack">Java Full Stack</a></li>
+                        <li><a href="course-details.html?course=software-testing">Software Testing</a></li>
+                        <li><a href="course-details.html?course=data-science-ai">Data Science & AI</a></li>
+                    </ul>
+                </div>
+                <div class="footer-col">
+                    <h4 class="footer-heading">Contact Us</h4>
+                    <ul class="contact-info-list">
+                        <li><i class="fa-solid fa-location-dot"></i> Ramnagar, Ananthapur, AP - 515001</li>
+                        <li><i class="fa-solid fa-phone"></i> +91 80080 66034</li>
+                        <li><i class="fa-solid fa-envelope"></i> tstechnology2000@gmail.com</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>© 2026 TS Software Solutions. All rights reserved.</p>
+                <div class="legal-links">
+                    <a href="privacy-policy.html">Privacy Policy</a>
+                    <a href="terms.html">Terms of Service</a>
+                    <a href="refund-policy.html">Refund Policy</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Floating WhatsApp -->
+    <a href="https://wa.me/918008066034" target="_blank" class="whatsapp-float" aria-label="Chat on WhatsApp">
+        <i class="fa-brands fa-whatsapp"></i>
+    </a>
+
+    <!-- Modal Form -->
+    <div class="modal-overlay" id="demoModal">
+        <div class="modal-content glass-card">
+            <button class="modal-close" onclick="closeDemoModal()">&times;</button>
+            <div class="modal-header mb-3">
+                <h3 id="modalTitle">Book Free Demo Class</h3>
+                <p>Fill out the form below and our career counselor will call you.</p>
+            </div>
+            <form id="demoForm" onsubmit="handleFormSubmit(event)">
+                <div class="form-group">
+                    <label for="fullName">Full Name *</label>
+                    <input type="text" id="fullName" class="form-input" required>
+                </div>
+                <div class="form-group">
+                    <label for="phoneNum">Phone Number *</label>
+                    <input type="tel" id="phoneNum" class="form-input" required>
+                </div>
+                <button type="submit" class="btn btn-primary w-100 btn-lg">Submit Request</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- JavaScript -->
+    <script src="app.js"></script>
+</body>
+</html>
