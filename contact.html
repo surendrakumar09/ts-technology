@@ -49,6 +49,7 @@
                 <a href="placements.html" class="nav-link">Placements</a>
                 <a href="careers.html" class="nav-link">Careers</a>
                 <a href="contact.html" class="nav-link active">Contact</a>
+                <a href="admin.html" class="nav-link nav-link-admin"><i class="fa-solid fa-lock"></i> Admin Portal</a>
             </nav>
 
             <div class="nav-actions">
@@ -392,6 +393,7 @@
                     <a href="privacy-policy.html">Privacy Policy</a>
                     <a href="terms.html">Terms of Service</a>
                     <a href="refund-policy.html">Refund Policy</a>
+                    <a href="admin.html" class="text-cyan"><i class="fa-solid fa-lock"></i> Admin Portal</a>
                 </div>
             </div>
         </div>
@@ -409,8 +411,22 @@
 
         function handleDemoPageSubmit(e) {
             e.preventDefault();
-            const name = document.getElementById('dName').value;
+            const name = document.getElementById('dName').value.trim();
+            const phone = document.getElementById('dPhone').value.trim();
+            const email = document.getElementById('dEmail').value.trim();
             const course = document.getElementById('dCourse').value;
+            const batch = document.getElementById('dBatch').value;
+
+            // Save lead to Admin Portal LocalStorage DB
+            saveInquiryToLocalStorage({
+                name: name,
+                phone: phone,
+                email: email,
+                course: course,
+                type: 'Free Demo Class Booking',
+                notes: `Demo booked for batch: ${batch}`
+            });
+
             showToast(`🎯 Demo Seat Reserved! Thank you ${name} for choosing ${course}. Details sent via SMS/Call.`);
             e.target.reset();
         }

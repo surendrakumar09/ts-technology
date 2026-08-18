@@ -607,13 +607,48 @@ function closeVideoModal() {
 }
 
 /* Form Submit Handling */
+/* Helper function to persist incoming leads for Admin Portal */
+function saveInquiryToLocalStorage(inquiryData) {
+    try {
+        const existing = JSON.parse(localStorage.getItem('ts_inquiries_db') || '[]');
+        const newLead = {
+            id: 'LEAD-' + Math.floor(1000 + Math.random() * 9000),
+            name: inquiryData.name || 'Anonymous Student',
+            phone: inquiryData.phone || 'N/A',
+            email: inquiryData.email || 'N/A',
+            course: inquiryData.course || 'General Inquiry',
+            type: inquiryData.type || 'Demo Request',
+            status: 'new',
+            date: new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }),
+            time: new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' }),
+            notes: inquiryData.notes || 'Submitted via public website form.'
+        };
+        existing.unshift(newLead);
+        localStorage.setItem('ts_inquiries_db', JSON.stringify(existing));
+    } catch (e) {
+        console.error('Failed to save inquiry to localStorage', e);
+    }
+}
+
+/* Form Submit Handling */
 function handleFormSubmit(event) {
     event.preventDefault();
     const nameInput = event.target.querySelector('input[type="text"]');
     const phoneInput = event.target.querySelector('input[type="tel"]');
+    const courseSelect = event.target.querySelector('select');
 
-    const name = nameInput ? nameInput.value : 'Student';
-    const phone = phoneInput ? phoneInput.value : '';
+    const name = nameInput ? nameInput.value.trim() : 'Student';
+    const phone = phoneInput ? phoneInput.value.trim() : '';
+    const course = courseSelect ? courseSelect.value : 'Python Full Stack';
+
+    // Save lead to Admin Portal LocalStorage DB
+    saveInquiryToLocalStorage({
+        name: name,
+        phone: phone,
+        course: course,
+        type: 'Free Demo Booking',
+        notes: 'Booked demo class from website pop-up modal.'
+    });
 
     closeDemoModal();
     showToast(`🎉 Inquiry Received! Thank you ${name}. Our counselor will call you at ${phone || 'your phone number'}.`);
@@ -628,6 +663,7 @@ function handleSmartContactSubmit(event) {
     const phoneInput = document.getElementById('cPhone');
     const emailInput = document.getElementById('cEmail');
     const courseSelect = document.getElementById('cCourse');
+    const messageInput = document.getElementById('cMessage');
 
     const groupName = document.getElementById('groupName');
     const groupPhone = document.getElementById('groupPhone');
@@ -681,6 +717,18 @@ function handleSmartContactSubmit(event) {
     if (submitBtn) submitBtn.disabled = true;
     if (btnText) btnText.innerText = 'Sending...';
     if (btnIcon) btnIcon.className = 'fa-solid fa-spinner fa-spin';
+
+    const msgVal = messageInput ? messageInput.value.trim() : '';
+
+    // Save lead to Admin Portal LocalStorage DB
+    saveInquiryToLocalStorage({
+        name: nameVal,
+        phone: phoneVal,
+        email: emailVal,
+        course: courseVal,
+        type: 'Contact Inquiry',
+        notes: msgVal || 'Inquiry submitted from Contact Us page.'
+    });
 
     setTimeout(() => {
         // Swap Form to Success State

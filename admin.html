@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Portal - TS Software Solutions | Ananthapur</title>
+    <meta name="description" content="Official Administration Portal for TS Software Solutions - Lead Management, Student Registrations, Courses and Institute Operations.">
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- FontAwesome 6.5.1 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <!-- Stylesheet -->
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body class="admin-body">
+
+    <!-- ==========================================================================
+         AUTHENTICATION LOCK GATE OVERLAY
+         ========================================================================== -->
+    <div class="auth-gate-overlay" id="authGateOverlay">
+        <div class="auth-gate-card">
+            <div class="auth-gate-icon">
+                <i class="fa-solid fa-lock"></i>
+            </div>
+            <h2>Admin Security Gate</h2>
+            <p>Enter administrative passcode to access TS Software Solutions Management Portal.</p>
+            
+            <form onsubmit="handleLogin(event)">
+                <div class="passcode-input-wrapper">
+                    <i class="fa-solid fa-key"></i>
+                    <input type="password" id="adminPasscode" placeholder="••••••••" required autofocus autocomplete="off">
+                </div>
+                <div id="loginErrorMsg" class="text-danger font-size-sm mb-3" style="display: none;"></div>
+                <button type="submit" class="btn btn-primary w-100 btn-lg">
+                    <i class="fa-solid fa-right-to-bracket"></i> Unlock Admin Portal
+                </button>
+            </form>
+            
+            <div class="auth-hint">
+                💡 Default Demo Passcode: <strong>tsadmin2026</strong> (or <strong>123456</strong>)
+            </div>
+            <div class="mt-3">
+                <a href="index.html" class="text-muted font-size-sm"><i class="fa-solid fa-arrow-left"></i> Return to Main Website</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==========================================================================
+         ADMIN MAIN LAYOUT (UNLOCKED STATE)
+         ========================================================================== -->
+    <div class="admin-layout" id="adminLayout" style="display: none;">
+        
+        <!-- Sidebar Navigation -->
+        <aside class="admin-sidebar" id="adminSidebar">
+            <div>
+                <div class="admin-sidebar-header">
+                    <div class="admin-brand">
+                        <div class="admin-brand-icon">TS</div>
+                        <div class="admin-brand-text">
+                            <h2>TS Solutions</h2>
+                            <span>Admin Portal</span>
+                        </div>
+                    </div>
+                </div>
+
+                <nav class="admin-nav-list">
+                    <div class="admin-nav-item active" data-tab="dashboard">
+                        <i class="fa-solid fa-chart-pie"></i>
+                        <span>Dashboard</span>
+                    </div>
+                    <div class="admin-nav-item" data-tab="inquiries">
+                        <i class="fa-solid fa-user-graduate"></i>
+                        <span>Student Inquiries</span>
+                        <span class="admin-nav-badge" id="sidebarNewBadge">0</span>
+                    </div>
+                    <div class="admin-nav-item" data-tab="placements">
+                        <i class="fa-solid fa-trophy"></i>
+                        <span>Placements</span>
+                    </div>
+                    <div class="admin-nav-item" data-tab="ticker">
+                        <i class="fa-solid fa-bullhorn"></i>
+                        <span>Announcement Banner</span>
+                    </div>
+                    <div class="admin-nav-item" data-tab="settings">
+                        <i class="fa-solid fa-sliders"></i>
+                        <span>Settings & Reset</span>
+                    </div>
+                    <a href="index.html" class="admin-nav-item mt-3 text-cyan">
+                        <i class="fa-solid fa-globe"></i>
+                        <span>View Main Website</span>
+                    </a>
+                </nav>
+            </div>
+
+            <div class="admin-sidebar-footer">
+                <div class="admin-user-card">
+                    <div class="admin-user-avatar">AD</div>
+                    <div class="admin-user-info">
+                        <h4>Administrator</h4>
+                        <p>Ramnagar Center</p>
+                    </div>
+                </div>
+                <button class="btn-logout" onclick="handleLogout()">
+                    <i class="fa-solid fa-power-off"></i> Log Out
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="admin-main">
+            
+            <!-- Top Bar -->
+            <div class="admin-topbar">
+                <div class="d-flex align-items-center gap-3">
+                    <button class="mobile-admin-toggle" id="mobileAdminToggle">
+                        <i class="fa-solid fa-bars"></i>
+                    </button>
+                    <div class="admin-topbar-title">
+                        <h1>Institute Control Desk</h1>
+                        <p>Manage student leads, demo requests, and course operations for Ananthapur center.</p>
+                    </div>
+                </div>
+
+                <div class="admin-topbar-actions">
+                    <div class="admin-search-box">
+                        <i class="fa-solid fa-magnifying-glass"></i>
+                        <input type="text" id="adminGlobalSearch" placeholder="Search student name, phone, course...">
+                    </div>
+                    <button class="btn btn-primary" onclick="openAddLeadModal()">
+                        <i class="fa-solid fa-user-plus"></i> + Add Manual Lead
+                    </button>
+                </div>
+            </div>
+
+            <!-- ==========================================================================
+                 TAB 1: DASHBOARD OVERVIEW
+                 ========================================================================== -->
+            <div class="admin-tab-panel active" id="tab-dashboard">
+                
+                <!-- KPI Metric Grid -->
+                <div class="admin-metrics-grid">
+                    <div class="admin-metric-card">
+                        <div class="metric-info">
+                            <p>Total Leads Received</p>
+                            <h3 id="metricTotalInquiries">0</h3>
+                            <span class="metric-trend up"><i class="fa-solid fa-arrow-trend-up"></i> Active System</span>
+                        </div>
+                        <div class="metric-icon-box icon-blue">
+                            <i class="fa-solid fa-envelope-open-text"></i>
+                        </div>
+                    </div>
+
+                    <div class="admin-metric-card">
+                        <div class="metric-info">
+                            <p>Pending / New Leads</p>
+                            <h3 id="metricNewLeads">0</h3>
+                            <span class="metric-trend neutral"><i class="fa-solid fa-clock"></i> Requires Action</span>
+                        </div>
+                        <div class="metric-icon-box icon-amber">
+                            <i class="fa-solid fa-bell"></i>
+                        </div>
+                    </div>
+
+                    <div class="admin-metric-card">
+                        <div class="metric-info">
+                            <p>Enrolled Students</p>
+                            <h3 id="metricEnrolledCount">0</h3>
+                            <span class="metric-trend up"><i class="fa-solid fa-user-check"></i> High Conversion</span>
+                        </div>
+                        <div class="metric-icon-box icon-green">
+                            <i class="fa-solid fa-graduation-cap"></i>
+                        </div>
+                    </div>
+
+                    <div class="admin-metric-card">
+                        <div class="metric-info">
+                            <p>Placement Records</p>
+                            <h3 id="metricPlacementsCount">0</h3>
+                            <span class="metric-trend up"><i class="fa-solid fa-briefcase"></i> IT Drive Success</span>
+                        </div>
+                        <div class="metric-icon-box icon-purple">
+                            <i class="fa-solid fa-award"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Quick Action Bar -->
+                <div class="admin-card mb-4" style="background: linear-gradient(135deg, #1e1b4b 0%, #312e81 100%); color: #fff;">
+                    <div class="d-flex align-items-center justify-content-between flex-wrap gap-3 p-2">
+                        <div>
+                            <h3 style="color: #fff; margin-bottom: 0.3rem;"><i class="fa-solid fa-bolt text-gold"></i> Fast Actions</h3>
+                            <p style="color: #cbd5e1; font-size: 0.9rem; margin: 0;">Export complete lead database or record offline walk-in student inquiries directly.</p>
+                        </div>
+                        <div class="d-flex gap-2 flex-wrap">
+                            <button class="btn btn-primary" onclick="exportLeadsCSV()">
+                                <i class="fa-solid fa-file-csv"></i> Download CSV Report
+                            </button>
+                            <button class="btn btn-outline" style="background: rgba(255,255,255,0.15); color: #fff; border-color: rgba(255,255,255,0.3);" onclick="openAddLeadModal()">
+                                <i class="fa-solid fa-user-plus"></i> Add Walk-In Lead
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Recent Inquiries Preview Table -->
+                <div class="admin-card">
+                    <div class="admin-card-header">
+                        <h3><i class="fa-solid fa-clock-rotate-left"></i> Recent Student Inquiries & Demo Requests</h3>
+                        <button class="btn btn-outline" onclick="switchTab('inquiries')">View All Leads →</button>
+                    </div>
+                    <div class="admin-table-wrapper">
+                        <table class="admin-table">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Student Details</th>
+                                    <th>Course Preference</th>
+                                    <th>Submitted Date</th>
+                                    <th>Status</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="recentInquiriesTableBody">
+                                <!-- Populated dynamically by admin.js -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ==========================================================================
+                 TAB 2: ALL INQUIRIES & LEADS MANAGER
+                 ========================================================================== -->
+            <div class="admin-tab-panel" id="tab-inquiries">
+                <div class="admin-card">
+                    <div class="admin-card-header">
+                        <div>
+                            <h3><i class="fa-solid fa-users"></i> All Student Inquiries & Demo Bookings</h3>
+                            <p class="text-muted font-size-sm" id="inquiryFilterSummary">Showing leads</p>
+                        </div>
+                        
+                        <div class="admin-filter-bar">
+                            <select class="admin-select" id="filterStatus">
+                                <option value="all">Filter by Status (All)</option>
+                                <option value="new">🔴 New Leads</option>
+                                <option value="contacted">🟡 Contacted</option>
+                                <option value="enrolled">🟢 Enrolled</option>
+                                <option value="closed">⚪ Closed</option>
+                            </select>
+
+                            <select class="admin-select" id="filterCourse">
+                                <option value="all">Filter by Course (All)</option>
+                                <option value="python">Python Full Stack</option>
+                                <option value="java">Java Full Stack</option>
+                                <option value="testing">Software Testing</option>
+                                <option value="data">Data Science & AI</option>
+                                <option value="cloud">Cloud & AWS</option>
+                                <option value="cyber">Cyber Security</option>
+                                <option value="web">Web Development</option>
+                            </select>
+
+                            <button class="btn btn-primary" onclick="exportLeadsCSV()" title="Export filtered list to CSV">
+                                <i class="fa-solid fa-download"></i> Export CSV
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="admin-table-wrapper">
+                        <table class="admin-table">
+                            <thead>
+                                <tr>
+                                    <th>Lead ID</th>
+                                    <th>Student Name & Email</th>
+                                    <th>Phone / WhatsApp</th>
+                                    <th>Course & Type</th>
+                                    <th>Date Received</th>
+                                    <th>Lead Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="allInquiriesTableBody">
+                                <!-- Populated dynamically by admin.js -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ==========================================================================
+                 TAB 3: PLACEMENTS MANAGER
+                 ========================================================================== -->
+            <div class="admin-tab-panel" id="tab-placements">
+                <div class="admin-form-row mb-4">
+                    
+                    <!-- Add Placement Form -->
+                    <div class="admin-card">
+                        <div class="admin-card-header">
+                            <h3><i class="fa-solid fa-square-plus"></i> Add New Placement Record</h3>
+                        </div>
+                        <form onsubmit="handleAddPlacement(event)">
+                            <div class="admin-form-group">
+                                <label>Student Full Name</label>
+                                <input type="text" id="pStudentName" class="admin-form-input" placeholder="e.g. K. Sreekanth" required>
+                            </div>
+                            <div class="admin-form-group">
+                                <label>Hiring Company Name</label>
+                                <input type="text" id="pCompany" class="admin-form-input" placeholder="e.g. TCS / Wipro / Infosys" required>
+                            </div>
+                            <div class="admin-form-row">
+                                <div class="admin-form-group">
+                                    <label>Role / Job Title</label>
+                                    <input type="text" id="pRole" class="admin-form-input" placeholder="e.g. Full Stack Engineer" required>
+                                </div>
+                                <div class="admin-form-group">
+                                    <label>Package (LPA)</label>
+                                    <input type="text" id="pPackage" class="admin-form-input" placeholder="e.g. 6.5 LPA" required>
+                                </div>
+                            </div>
+                            <button type="submit" class="btn btn-primary w-100">
+                                <i class="fa-solid fa-plus"></i> Save Placement Record
+                            </button>
+                        </form>
+                    </div>
+
+                    <!-- Information Box -->
+                    <div class="admin-card" style="background: #f8fafc;">
+                        <h3 class="mb-3"><i class="fa-solid fa-lightbulb text-gold"></i> Placement Highlights Overview</h3>
+                        <p class="text-secondary font-size-sm">Records added here represent successful candidate job placements through TS Software Solutions hiring drives across Ananthapur, Hyderabad, and Bangalore.</p>
+                        
+                        <div class="glass-card p-3 mt-4">
+                            <div class="d-flex align-items-center gap-3">
+                                <i class="fa-solid fa-building-user text-cyan font-size-lg"></i>
+                                <div>
+                                    <strong>50+ IT Hiring Partners</strong>
+                                    <p class="text-muted font-size-sm m-0">TCS, Wipro, Capgemini, Accenture, Mindtree</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Existing Placements Table -->
+                <div class="admin-card">
+                    <div class="admin-card-header">
+                        <h3><i class="fa-solid fa-trophy"></i> Published Student Placements</h3>
+                    </div>
+                    <div class="admin-table-wrapper">
+                        <table class="admin-table">
+                            <thead>
+                                <tr>
+                                    <th>Student Name</th>
+                                    <th>Company</th>
+                                    <th>Role Assigned</th>
+                                    <th>Salary Package</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="placementsTableBody">
+                                <!-- Populated dynamically by admin.js -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ==========================================================================
+                 TAB 4: ANNOUNCEMENT TICKER MANAGER
+                 ========================================================================== -->
+            <div class="admin-tab-panel" id="tab-ticker">
+                <div class="admin-card">
+                    <div class="admin-card-header">
+                        <h3><i class="fa-solid fa-bullhorn"></i> Live Announcement Ticker Banner</h3>
+                    </div>
+                    <p class="text-secondary mb-4">Edit the scrolling text banner displayed at the very top of all public pages on the TS Software Solutions website.</p>
+                    
+                    <form onsubmit="handleSaveTicker(event)">
+                        <div class="admin-form-group">
+                            <label>Banner Notification Text</label>
+                            <textarea id="tickerTextInput" class="admin-form-textarea" rows="3" required></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-primary btn-lg">
+                            <i class="fa-solid fa-floppy-disk"></i> Update Ticker Live
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- ==========================================================================
+                 TAB 5: SETTINGS & SECURITY
+                 ========================================================================== -->
+            <div class="admin-tab-panel" id="tab-settings">
+                <div class="admin-form-row">
+                    
+                    <!-- Passcode Reset -->
+                    <div class="admin-card">
+                        <div class="admin-card-header">
+                            <h3><i class="fa-solid fa-key"></i> Change Admin Security Passcode</h3>
+                        </div>
+                        <form onsubmit="handleChangePasscode(event)">
+                            <div class="admin-form-group">
+                                <label>Current Passcode</label>
+                                <input type="password" id="oldPasscode" class="admin-form-input" required>
+                            </div>
+                            <div class="admin-form-group">
+                                <label>New Passcode</label>
+                                <input type="password" id="newPasscode" class="admin-form-input" required minlength="4">
+                            </div>
+                            <button type="submit" class="btn btn-primary w-100">
+                                <i class="fa-solid fa-lock-open"></i> Update Passcode
+                            </button>
+                        </form>
+                    </div>
+
+                    <!-- System Maintenance -->
+                    <div class="admin-card">
+                        <div class="admin-card-header">
+                            <h3><i class="fa-solid fa-rotate-left"></i> System Maintenance & Reset</h3>
+                        </div>
+                        <p class="text-secondary font-size-sm mb-4">If you wish to restore the initial demo student inquiries and placement datasets, click below.</p>
+                        
+                        <button class="btn btn-outline delete w-100 btn-lg" onclick="resetDatabaseToDefault()">
+                            <i class="fa-solid fa-trash-arrow-up"></i> Reset All Data to Initial Seed State
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <!-- ==========================================================================
+         MODAL: ADD MANUAL LEAD
+         ========================================================================== -->
+    <div class="admin-modal-overlay" id="addLeadModal">
+        <div class="admin-modal-card">
+            <div class="admin-modal-header">
+                <h3><i class="fa-solid fa-user-plus text-primary"></i> Add Manual Walk-In Lead</h3>
+                <button class="btn-close-modal" onclick="closeAddLeadModal()"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            
+            <form onsubmit="handleAddManualLead(event)">
+                <div class="admin-form-group">
+                    <label>Student Full Name *</label>
+                    <input type="text" id="mLeadName" class="admin-form-input" placeholder="e.g. K. Varma" required>
+                </div>
+                
+                <div class="admin-form-row">
+                    <div class="admin-form-group">
+                        <label>Phone Number *</label>
+                        <input type="tel" id="mLeadPhone" class="admin-form-input" placeholder="e.g. 98480 22334" required>
+                    </div>
+                    <div class="admin-form-group">
+                        <label>Email Address</label>
+                        <input type="email" id="mLeadEmail" class="admin-form-input" placeholder="student@gmail.com">
+                    </div>
+                </div>
+
+                <div class="admin-form-row">
+                    <div class="admin-form-group">
+                        <label>Course Interested</label>
+                        <select id="mLeadCourse" class="admin-form-select">
+                            <option value="Python Full Stack Development">Python Full Stack</option>
+                            <option value="Java Full Stack Development">Java Full Stack</option>
+                            <option value="Software Testing (Manual & Automation)">Software Testing</option>
+                            <option value="Data Science & AI">Data Science & AI</option>
+                            <option value="Cloud Computing & AWS DevOps">Cloud & AWS</option>
+                            <option value="Cyber Security & Ethical Hacking">Cyber Security</option>
+                            <option value="Web Development">Web Development</option>
+                        </select>
+                    </div>
+                    <div class="admin-form-group">
+                        <label>Initial Status</label>
+                        <select id="mLeadStatus" class="admin-form-select">
+                            <option value="new">🔴 New</option>
+                            <option value="contacted">🟡 Contacted</option>
+                            <option value="enrolled">🟢 Enrolled</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="admin-form-group">
+                    <label>Notes / Counselor Remarks</label>
+                    <textarea id="mLeadNotes" class="admin-form-textarea" rows="2" placeholder="Walk-in student inquiry details..."></textarea>
+                </div>
+
+                <div class="d-flex justify-content-end gap-2 mt-4">
+                    <button type="button" class="btn btn-outline" onclick="closeAddLeadModal()">Cancel</button>
+                    <button type="submit" class="btn btn-primary"><i class="fa-solid fa-check"></i> Save Lead</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Admin JavaScript Logic -->
+    <script src="admin.js"></script>
+</body>
+</html>

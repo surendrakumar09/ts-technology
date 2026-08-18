@@ -47,6 +47,7 @@
                 <a href="placements.html" class="nav-link">Placements</a>
                 <a href="careers.html" class="nav-link active">Careers</a>
                 <a href="contact.html" class="nav-link">Contact</a>
+                <a href="admin.html" class="nav-link nav-link-admin"><i class="fa-solid fa-lock"></i> Admin Portal</a>
             </nav>
 
             <div class="nav-actions">
@@ -577,6 +578,7 @@
                     <a href="privacy-policy.html">Privacy Policy</a>
                     <a href="terms.html">Terms of Service</a>
                     <a href="refund-policy.html">Refund Policy</a>
+                    <a href="admin.html" class="text-cyan"><i class="fa-solid fa-lock"></i> Admin Portal</a>
                 </div>
             </div>
         </div>
@@ -618,8 +620,22 @@
 
         function handleCareerFormSubmit(e) {
             e.preventDefault();
-            const name = document.getElementById('applicantName').value;
+            const name = document.getElementById('applicantName').value.trim();
+            const email = document.getElementById('applicantEmail').value.trim();
+            const phone = document.getElementById('applicantPhone').value.trim();
             const pos = document.getElementById('jobPositionSelect').value;
+            const msg = document.getElementById('applicantMessage').value.trim();
+
+            // Save career lead to Admin Portal LocalStorage DB
+            saveInquiryToLocalStorage({
+                name: name,
+                phone: phone,
+                email: email,
+                course: pos + ' (Job Applicant)',
+                type: 'Career Job Application',
+                notes: msg || `Applied for position: ${pos}`
+            });
+
             showToast(`✅ Application Submitted! Thank you ${name}. Our HR team will review your CV for ${pos}.`);
             e.target.reset();
         }
