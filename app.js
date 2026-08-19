@@ -607,75 +607,82 @@ function closeVideoModal() {
 }
 
 /* Form Submit Handling */
-/* Helper function to persist incoming leads for Admin Portal & Django Backend */
-function saveInquiryToLocalStorage(inquiryData) {
+/* Helper function to submit incoming leads directly to Django Centralized REST API */
+async function submitInquiryToApi(inquiryData) {
     const leadId = 'LEAD-' + Math.floor(1000 + Math.random() * 9000);
     const dateStr = new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
     const timeStr = new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
 
     const newLead = {
         lead_id: leadId,
-        id: leadId,
         name: inquiryData.name || 'Anonymous Student',
-        phone: inquiryData.phone || 'N/A',
+        phone: inquiryData.phone || '',
         email: inquiryData.email || 'N/A',
         course: inquiryData.course || 'General Inquiry',
         inquiry_type: inquiryData.type || 'Demo Request',
-        type: inquiryData.type || 'Demo Request',
         status: 'new',
-        date: dateStr,
-        time: timeStr,
         date_str: dateStr,
         time_str: timeStr,
         notes: inquiryData.notes || 'Submitted via public website form.'
     };
 
-    // 1. Always save locally first for instant reactivity
-    try {
-        const existing = JSON.parse(localStorage.getItem('ts_inquiries_db') || '[]');
-        existing.unshift(newLead);
-        localStorage.setItem('ts_inquiries_db', JSON.stringify(existing));
-    } catch (e) {
-        console.error('Failed to save inquiry to localStorage', e);
-    }
-
-    // 2. Post to Django REST API Server (http://127.0.0.1:8000/api/inquiries/create/)
-    fetch('http://127.0.0.1:8000/api/inquiries/create/', {
+    const baseUrl = window.API_BASE_URL || '/api';
+    const response = await fetch(`${baseUrl}/inquiries/create/`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(newLead)
-    }).then(res => res.json())
-      .then(data => console.log('✅ Synced with Django REST DB:', data))
-      .catch(err => console.log('ℹ️ Django backend offline, stored in LocalStorage fallback.', err));
+    });
+
+    if (!response.ok) {
+        throw new Error(`Server returned HTTP ${response.status}`);
+    }
+
+    return await response.json();
 }
 
 /* Form Submit Handling */
-function handleFormSubmit(event) {
+async function handleFormSubmit(event) {
     event.preventDefault();
     const nameInput = event.target.querySelector('input[type="text"]');
     const phoneInput = event.target.querySelector('input[type="tel"]');
     const courseSelect = event.target.querySelector('select');
+    const submitBtn = event.target.querySelector('button[type="submit"]');
+    const originalBtnText = submitBtn ? submitBtn.innerHTML : '';
 
     const name = nameInput ? nameInput.value.trim() : 'Student';
     const phone = phoneInput ? phoneInput.value.trim() : '';
-    const course = courseSelect ? courseSelect.value : 'Python Full Stack';
+    const course = courseSelect ? courseSelect.value : 'Python Full Stack Development';
 
-    // Save lead to Admin Portal LocalStorage DB
-    saveInquiryToLocalStorage({
-        name: name,
-        phone: phone,
-        course: course,
-        type: 'Free Demo Booking',
-        notes: 'Booked demo class from website pop-up modal.'
-    });
+    if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Submitting...';
+    }
 
-    closeDemoModal();
-    showToast(`🎉 Inquiry Received! Thank you ${name}. Our counselor will call you at ${phone || 'your phone number'}.`);
-    event.target.reset();
+    try {
+        await submitInquiryToApi({
+            name: name,
+            phone: phone,
+            course: course,
+            type: 'Free Demo Booking',
+            notes: 'Booked demo class from website pop-up modal.'
+        });
+
+        closeDemoModal();
+        showToast(`🎉 Inquiry Received! Thank you ${name}. Our counselor will call you at ${phone || 'your phone number'}.`);
+        event.target.reset();
+    } catch (err) {
+        console.error('Failed to post inquiry to API:', err);
+        showToast('⚠️ Unable to submit your request right now. Please try again or call us at +91 80080 66034.');
+    } finally {
+        if (submitBtn) {
+            submitBtn.disabled = false;
+            submitBtn.innerHTML = originalBtnText;
+        }
+    }
 }
 
 /* 2026 Smart Contact Form Handler with Validation & Success Card Swap */
-function handleSmartContactSubmit(event) {
+async function handleSmartContactSubmit(event) {
     event.preventDefault();
     
     const nameInput = document.getElementById('cName');
@@ -739,17 +746,16 @@ function handleSmartContactSubmit(event) {
 
     const msgVal = messageInput ? messageInput.value.trim() : '';
 
-    // Save lead to Admin Portal LocalStorage DB
-    saveInquiryToLocalStorage({
-        name: nameVal,
-        phone: phoneVal,
-        email: emailVal,
-        course: courseVal,
-        type: 'Contact Inquiry',
-        notes: msgVal || 'Inquiry submitted from Contact Us page.'
-    });
+    try {
+        await submitInquiryToApi({
+            name: nameVal,
+            phone: phoneVal,
+            email: emailVal,
+            course: courseVal,
+            type: 'Contact Inquiry',
+            notes: msgVal || 'Inquiry submitted from Contact Us page.'
+        });
 
-    setTimeout(() => {
         // Swap Form to Success State
         const formContainer = document.getElementById('contactFormContainer');
         const successCard = document.getElementById('contactSuccessCard');
@@ -758,7 +764,100 @@ function handleSmartContactSubmit(event) {
         if (successCard) successCard.style.display = 'block';
 
         showToast(`🎉 Message Sent! Thank you ${nameVal}. Our counselor will reach out shortly.`);
-    }, 600);
+    } catch (err) {
+        console.error('Contact form submission failed:', err);
+        showToast('⚠️ Unable to submit your request right now. Please try again or call us at +91 80080 66034.');
+    } finally {
+        if (submitBtn) submitBtn.disabled = false;
+        if (btnText) btnText.innerText = 'Send Message';
+        if (btnIcon) btnIcon.className = 'fa-solid fa-arrow-right submit-arrow';
+    }
+}
+
+async function handleDemoPageSubmit(event) {
+    event.preventDefault();
+    const nameInput = document.getElementById('dName');
+    const phoneInput = document.getElementById('dPhone');
+    const emailInput = document.getElementById('dEmail');
+    const courseSelect = document.getElementById('dCourse');
+    const batchSelect = document.getElementById('dBatch');
+    const submitBtn = event.target.querySelector('button[type="submit"]');
+
+    const name = nameInput ? nameInput.value.trim() : '';
+    const phone = phoneInput ? phoneInput.value.trim() : '';
+    const email = emailInput ? emailInput.value.trim() : '';
+    const course = courseSelect ? courseSelect.value : '';
+    const batch = batchSelect ? batchSelect.value : 'Standard Batch';
+
+    if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Reserving Seat...';
+    }
+
+    try {
+        await submitInquiryToApi({
+            name: name,
+            phone: phone,
+            email: email,
+            course: course,
+            type: 'Free Demo Class Booking',
+            notes: `Demo booked for batch: ${batch}`
+        });
+
+        showToast(`🎯 Demo Seat Reserved! Thank you ${name} for choosing ${course}. Details sent via SMS/Call.`);
+        event.target.reset();
+    } catch (err) {
+        console.error('Demo page form submission failed:', err);
+        showToast('⚠️ Unable to reserve demo seat right now. Please try again or call us at +91 80080 66034.');
+    } finally {
+        if (submitBtn) {
+            submitBtn.disabled = false;
+            submitBtn.innerHTML = '<i class="fa-solid fa-calendar-check"></i> Reserve My Free Demo Seat';
+        }
+    }
+}
+
+async function handleCareerFormSubmit(event) {
+    event.preventDefault();
+    const nameInput = document.getElementById('applicantName');
+    const emailInput = document.getElementById('applicantEmail');
+    const phoneInput = document.getElementById('applicantPhone');
+    const posSelect = document.getElementById('jobPositionSelect');
+    const msgInput = document.getElementById('applicantMessage');
+    const submitBtn = event.target.querySelector('button[type="submit"]');
+
+    const name = nameInput ? nameInput.value.trim() : '';
+    const email = emailInput ? emailInput.value.trim() : '';
+    const phone = phoneInput ? phoneInput.value.trim() : '';
+    const pos = posSelect ? posSelect.value : 'General Position';
+    const msg = msgInput ? msgInput.value.trim() : '';
+
+    if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Submitting...';
+    }
+
+    try {
+        await submitInquiryToApi({
+            name: name,
+            phone: phone,
+            email: email,
+            course: `${pos} (Job Applicant)`,
+            type: 'Career Job Application',
+            notes: msg || `Applied for position: ${pos}`
+        });
+
+        showToast(`✅ Application Submitted! Thank you ${name}. Our HR team will review your application for ${pos}.`);
+        event.target.reset();
+    } catch (err) {
+        console.error('Career application submission failed:', err);
+        showToast('⚠️ Unable to submit application right now. Please try again or call HR at +91 80080 66034.');
+    } finally {
+        if (submitBtn) {
+            submitBtn.disabled = false;
+            submitBtn.innerHTML = '<i class="fa-solid fa-paper-plane"></i> Submit Application';
+        }
+    }
 }
 
 function resetSmartContactForm() {

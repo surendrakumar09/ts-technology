@@ -14,3 +14,8 @@ build/
 # Environment & Logs
 .env
 *.log
+
+# Python
+__pycache__/
+*.pyc
+*.sqlite3

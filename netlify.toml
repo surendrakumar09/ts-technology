@@ -1,0 +1,10 @@
+[build]
+  publish = "."
+
+# Production Headers & Proxy Configuration
+[[redirects]]
+  from = "/api/*"
+  to = ":PRODUCTION_API_URL/api/:splat"
+  status = 200
+  force = true
+  conditions = {Role = ["*"]}

@@ -3,57 +3,35 @@
    Location: Ramnagar, Ananthapur, Andhra Pradesh
    ========================================================================== */
 
-const API_BASE_URL = 'http://127.0.0.1:8000/api';
-
-const DEFAULT_SEED_INQUIRIES = [
-    { id: 'LEAD-9041', name: 'Rajesh K. Varma', phone: '98480 22334', email: 'rajesh.varma@gmail.com', course: 'Python Full Stack Development', type: 'Free Demo Booking', status: 'new', date: 'Aug 18, 2026', time: '02:45 PM', notes: 'Interested in morning batch for Python & Django.' },
-    { id: 'LEAD-8832', name: 'Anusha S. Reddy', phone: '94401 12233', email: 'anusha.reddy@yahoo.com', course: 'Java Full Stack Development', type: 'Contact Inquiry', status: 'contacted', date: 'Aug 17, 2026', time: '11:15 AM', notes: 'Spoke with counselor. Planning classroom join next Monday.' },
-    { id: 'LEAD-7621', name: 'Vikas M. Naidu', phone: '99887 76655', email: 'vikas.m@hotmail.com', course: 'Software Testing (Manual & Automation)', type: 'Free Demo Booking', status: 'enrolled', date: 'Aug 16, 2026', time: '04:20 PM', notes: 'Enrolled in weekend batch. Fee paid.' },
-    { id: 'LEAD-6510', name: 'Sai Kumar B.', phone: '81002 24466', email: 'saikumar.b@gmail.com', course: 'Data Science & AI', type: 'Contact Inquiry', status: 'new', date: 'Aug 15, 2026', time: '10:05 AM', notes: 'Non-IT graduate looking for career transition.' },
-    { id: 'LEAD-5409', name: 'Deepthi P.', phone: '91234 56789', email: 'deepthi.p@gmail.com', course: 'Cloud Computing & AWS DevOps', type: 'Free Demo Booking', status: 'contacted', date: 'Aug 14, 2026', time: '05:50 PM', notes: 'Attended demo. Requested syllabus PDF.' }
-];
-
-const DEFAULT_SEED_PLACEMENTS = [
-    { id: 'PLC-101', name: 'K. Sreekanth', company: 'TCS (Tata Consultancy Services)', role: 'Python Developer', package: '6.5 LPA', batch: '2026 Batch' },
-    { id: 'PLC-102', name: 'M. Lakshmi', company: 'Infosys', role: 'Java Software Engineer', package: '5.8 LPA', batch: '2026 Batch' },
-    { id: 'PLC-103', name: 'P. Tarun Kumar', company: 'Wipro Technologies', role: 'QA Automation Engineer', package: '5.2 LPA', batch: '2025 Batch' },
-    { id: 'PLC-104', name: 'G. Haritha', company: 'Capgemini', role: 'DevOps Specialist', package: '7.2 LPA', batch: '2025 Batch' }
-];
+function getApiBaseUrl() {
+    return window.API_BASE_URL || 'http://127.0.0.1:8000/api';
+}
 
 const DEFAULT_PASSCODE = 'tsadmin2026';
 let currentPasscode = localStorage.getItem('ts_admin_passcode') || DEFAULT_PASSCODE;
 let activeTab = 'dashboard';
 
+let currentInquiries = [];
+let currentPlacements = [];
+
 // DOM Initialization
 document.addEventListener('DOMContentLoaded', () => {
-    initDatabase();
     checkAuth();
     initSidebar();
     initTabNavigation();
     initSearchAndFilters();
     fetchInquiriesFromApi();
+    renderPlacementsTable();
 });
-
-/* Initialize Database in LocalStorage */
-function initDatabase() {
-    if (!localStorage.getItem('ts_inquiries_db')) {
-        localStorage.setItem('ts_inquiries_db', JSON.stringify(DEFAULT_SEED_INQUIRIES));
-    }
-    if (!localStorage.getItem('ts_placements_db')) {
-        localStorage.setItem('ts_placements_db', JSON.stringify(DEFAULT_SEED_PLACEMENTS));
-    }
-    if (!localStorage.getItem('ts_ticker_text')) {
-        localStorage.setItem('ts_ticker_text', '🚀 New Batches Starting This Week at Ramnagar, Ananthapur! Python Full Stack | Java | Software Testing | Data Science. Call +91 80080 66034 to Book Your Seat.');
-    }
-}
 
 /* Sync with Django API helper */
 async function fetchInquiriesFromApi() {
+    const baseUrl = getApiBaseUrl();
     try {
-        const res = await fetch(`${API_BASE_URL}/inquiries/`);
+        const res = await fetch(`${baseUrl}/inquiries/`);
         if (res.ok) {
             const data = await res.json();
-            const formatted = data.map(item => ({
+            currentInquiries = data.map(item => ({
                 id: item.lead_id || item.id,
                 name: item.name,
                 phone: item.phone,
@@ -61,14 +39,17 @@ async function fetchInquiriesFromApi() {
                 course: item.course,
                 type: item.inquiry_type,
                 status: item.status,
-                date: item.date_str || new Date(item.created_at).toLocaleDateString(),
-                time: item.time_str || new Date(item.created_at).toLocaleTimeString(),
+                date: item.date_str || (item.created_at ? new Date(item.created_at).toLocaleDateString() : ''),
+                time: item.time_str || (item.created_at ? new Date(item.created_at).toLocaleTimeString() : ''),
                 notes: item.notes
             }));
-            localStorage.setItem('ts_inquiries_db', JSON.stringify(formatted));
+        } else {
+            console.warn('Backend API returned status:', res.status);
+            showAdminToast('⚠️ Unable to fetch inquiries from backend server.');
         }
     } catch (e) {
-        console.log('ℹ️ Django backend offline, using LocalStorage data.');
+        console.error('Error fetching inquiries from API:', e);
+        showAdminToast('⚠️ Backend server connection error. Verify backend service is running.');
     }
     renderDashboard();
     renderInquiriesTable();
@@ -171,12 +152,9 @@ function switchTab(tabId) {
 
 /* Dashboard Metrics & Recent Table Rendering */
 function renderDashboard() {
-    const inquiries = JSON.parse(localStorage.getItem('ts_inquiries_db') || '[]');
-    const placements = JSON.parse(localStorage.getItem('ts_placements_db') || '[]');
-
-    const totalCount = inquiries.length;
-    const newCount = inquiries.filter(i => i.status === 'new').length;
-    const enrolledCount = inquiries.filter(i => i.status === 'enrolled').length;
+    const totalCount = currentInquiries.length;
+    const newCount = currentInquiries.filter(i => i.status === 'new').length;
+    const enrolledCount = currentInquiries.filter(i => i.status === 'enrolled').length;
 
     const totalEl = document.getElementById('metricTotalInquiries');
     const newEl = document.getElementById('metricNewLeads');
@@ -186,7 +164,7 @@ function renderDashboard() {
     if (totalEl) totalEl.innerText = totalCount;
     if (newEl) newEl.innerText = newCount;
     if (enrolledEl) enrolledEl.innerText = enrolledCount;
-    if (placementsEl) placementsEl.innerText = placements.length;
+    if (placementsEl) placementsEl.innerText = currentPlacements.length;
 
     const navBadge = document.getElementById('sidebarNewBadge');
     if (navBadge) {
@@ -197,24 +175,24 @@ function renderDashboard() {
     const tbody = document.getElementById('recentInquiriesTableBody');
     if (!tbody) return;
 
-    if (inquiries.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="6" class="text-center p-4 text-muted">No student inquiries found.</td></tr>`;
+    if (currentInquiries.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" class="text-center p-4 text-muted">No student inquiries found in database.</td></tr>`;
         return;
     }
 
-    const recent = inquiries.slice(0, 5);
+    const recent = currentInquiries.slice(0, 5);
     tbody.innerHTML = recent.map(item => `
         <tr>
-            <td><strong>${item.id}</strong></td>
+            <td><strong>${escapeHtml(item.id)}</strong></td>
             <td>
                 <div><strong>${escapeHtml(item.name)}</strong></div>
                 <small class="text-muted">${escapeHtml(item.phone)}</small>
             </td>
             <td><span class="chip">${escapeHtml(item.course)}</span></td>
-            <td><small>${item.date} (${item.time || ''})</small></td>
-            <td><span class="status-pill ${item.status}">${item.status}</span></td>
+            <td><small>${escapeHtml(item.date)} (${escapeHtml(item.time || '')})</small></td>
+            <td><span class="status-pill ${item.status}">${escapeHtml(item.status)}</span></td>
             <td>
-                <button class="btn-icon-sm" title="View & Edit Status" onclick="quickEditLead('${item.id}')">
+                <button class="btn-icon-sm" title="View & Edit Status" onclick="quickEditLead('${escapeHtml(item.id)}')">
                     <i class="fa-solid fa-pen-to-square"></i>
                 </button>
             </td>
@@ -240,12 +218,11 @@ function initSearchAndFilters() {
 }
 
 function renderInquiriesTable() {
-    const inquiries = JSON.parse(localStorage.getItem('ts_inquiries_db') || '[]');
     const searchVal = (document.getElementById('adminGlobalSearch')?.value || '').toLowerCase().trim();
     const statusVal = document.getElementById('filterStatus')?.value || 'all';
     const courseVal = document.getElementById('filterCourse')?.value || 'all';
 
-    let filtered = inquiries.filter(item => {
+    let filtered = currentInquiries.filter(item => {
         const matchesSearch = !searchVal || 
             (item.name && item.name.toLowerCase().includes(searchVal)) ||
             (item.phone && item.phone.toLowerCase().includes(searchVal)) ||
@@ -263,7 +240,7 @@ function renderInquiriesTable() {
     const countSummary = document.getElementById('inquiryFilterSummary');
 
     if (countSummary) {
-        countSummary.innerText = `Showing ${filtered.length} of ${inquiries.length} leads`;
+        countSummary.innerText = `Showing ${filtered.length} of ${currentInquiries.length} leads`;
     }
 
     if (!tbody) return;
@@ -275,7 +252,7 @@ function renderInquiriesTable() {
 
     tbody.innerHTML = filtered.map(item => `
         <tr>
-            <td><strong>${item.id}</strong></td>
+            <td><strong>${escapeHtml(item.id)}</strong></td>
             <td>
                 <div><strong>${escapeHtml(item.name)}</strong></div>
                 <div class="font-size-sm text-muted"><i class="fa-solid fa-envelope text-primary"></i> ${escapeHtml(item.email)}</div>
@@ -286,10 +263,10 @@ function renderInquiriesTable() {
                     <i class="fa-brands fa-whatsapp"></i> Chat
                 </a>
             </td>
-            <td><strong>${escapeHtml(item.course)}</strong><br><small class="text-muted">${item.type || 'Inquiry'}</small></td>
-            <td><small>${item.date}<br>${item.time || ''}</small></td>
+            <td><strong>${escapeHtml(item.course)}</strong><br><small class="text-muted">${escapeHtml(item.type || 'Inquiry')}</small></td>
+            <td><small>${escapeHtml(item.date)}<br>${escapeHtml(item.time || '')}</small></td>
             <td>
-                <select class="admin-select font-size-sm" onchange="changeLeadStatus('${item.id}', this.value)">
+                <select class="admin-select font-size-sm" onchange="changeLeadStatus('${escapeHtml(item.id)}', this.value)">
                     <option value="new" ${item.status === 'new' ? 'selected' : ''}>🔴 New</option>
                     <option value="contacted" ${item.status === 'contacted' ? 'selected' : ''}>🟡 Contacted</option>
                     <option value="enrolled" ${item.status === 'enrolled' ? 'selected' : ''}>🟢 Enrolled</option>
@@ -298,10 +275,10 @@ function renderInquiriesTable() {
             </td>
             <td>
                 <div class="action-btn-group">
-                    <button class="btn-icon-sm" title="Add Note / View Details" onclick="viewLeadNotes('${item.id}')">
+                    <button class="btn-icon-sm" title="Add Note / View Details" onclick="viewLeadNotes('${escapeHtml(item.id)}')">
                         <i class="fa-solid fa-circle-info"></i>
                     </button>
-                    <button class="btn-icon-sm delete" title="Delete Lead" onclick="deleteLead('${item.id}')">
+                    <button class="btn-icon-sm delete" title="Delete Lead" onclick="deleteLead('${escapeHtml(item.id)}')">
                         <i class="fa-solid fa-trash-can"></i>
                     </button>
                 </div>
@@ -312,26 +289,25 @@ function renderInquiriesTable() {
 
 /* Status Change Handler */
 async function changeLeadStatus(id, newStatus) {
-    // Local update
-    const inquiries = JSON.parse(localStorage.getItem('ts_inquiries_db') || '[]');
-    const lead = inquiries.find(i => i.id === id);
-    if (lead) {
-        lead.status = newStatus;
-        localStorage.setItem('ts_inquiries_db', JSON.stringify(inquiries));
-    }
+    const baseUrl = getApiBaseUrl();
+    const lead = currentInquiries.find(i => i.id === id);
 
-    // Django API PATCH
     try {
-        await fetch(`${API_BASE_URL}/inquiries/${id}/`, {
+        const res = await fetch(`${baseUrl}/inquiries/${id}/`, {
             method: 'PATCH',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ status: newStatus })
         });
+        if (res.ok) {
+            if (lead) lead.status = newStatus;
+            showAdminToast(`Status for ${lead ? lead.name : id} updated to '${newStatus.toUpperCase()}'.`);
+        } else {
+            showAdminToast('⚠️ Failed to update lead status on server.');
+        }
     } catch (e) {
-        console.log('Django API offline, updated locally.');
+        console.error('API error updating lead status:', e);
+        showAdminToast('⚠️ Network error updating lead status.');
     }
-
-    showAdminToast(`Status for ${lead ? lead.name : id} updated to '${newStatus.toUpperCase()}'.`);
     renderDashboard();
     renderInquiriesTable();
 }
@@ -340,44 +316,49 @@ async function changeLeadStatus(id, newStatus) {
 async function deleteLead(id) {
     if (!confirm(`Are you sure you want to delete lead ${id}?`)) return;
 
-    let inquiries = JSON.parse(localStorage.getItem('ts_inquiries_db') || '[]');
-    inquiries = inquiries.filter(i => i.id !== id);
-    localStorage.setItem('ts_inquiries_db', JSON.stringify(inquiries));
-
-    // Django API DELETE
+    const baseUrl = getApiBaseUrl();
     try {
-        await fetch(`${API_BASE_URL}/inquiries/${id}/`, {
+        const res = await fetch(`${baseUrl}/inquiries/${id}/`, {
             method: 'DELETE'
         });
+        if (res.ok) {
+            currentInquiries = currentInquiries.filter(i => i.id !== id);
+            showAdminToast(`Lead ${id} deleted.`);
+        } else {
+            showAdminToast('⚠️ Failed to delete lead from server.');
+        }
     } catch (e) {
-        console.log('Django API offline, deleted locally.');
+        console.error('API error deleting lead:', e);
+        showAdminToast('⚠️ Network error deleting lead.');
     }
-
-    showAdminToast(`Lead ${id} deleted.`);
     renderDashboard();
     renderInquiriesTable();
 }
 
 /* View & Edit Lead Notes */
 async function viewLeadNotes(id) {
-    const inquiries = JSON.parse(localStorage.getItem('ts_inquiries_db') || '[]');
-    const lead = inquiries.find(i => i.id === id);
+    const lead = currentInquiries.find(i => i.id === id);
     if (!lead) return;
 
     const note = prompt(`Lead Notes for ${lead.name} (${lead.course}):`, lead.notes || '');
     if (note !== null) {
-        lead.notes = note;
-        localStorage.setItem('ts_inquiries_db', JSON.stringify(inquiries));
-
+        const baseUrl = getApiBaseUrl();
         try {
-            await fetch(`${API_BASE_URL}/inquiries/${id}/`, {
+            const res = await fetch(`${baseUrl}/inquiries/${id}/`, {
                 method: 'PATCH',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ notes: note })
             });
-        } catch (e) {}
-
-        showAdminToast('Notes updated successfully.');
+            if (res.ok) {
+                lead.notes = note;
+                showAdminToast('Notes updated successfully.');
+            } else {
+                showAdminToast('⚠️ Failed to save notes on server.');
+            }
+        } catch (e) {
+            console.error('API error saving notes:', e);
+            showAdminToast('⚠️ Network error saving notes.');
+        }
         renderInquiriesTable();
     }
 }
@@ -422,50 +403,47 @@ async function handleAddManualLead(event) {
 
     const newLead = {
         lead_id: leadId,
-        id: leadId,
         name: name,
         phone: phone,
         email: email,
         course: course,
         inquiry_type: 'Walk-In / Manual Lead',
-        type: 'Walk-In / Manual Lead',
         status: status,
-        date: dateStr,
-        time: timeStr,
         date_str: dateStr,
         time_str: timeStr,
         notes: notes || 'Walk-in inquiry recorded manually by admin.'
     };
 
-    const inquiries = JSON.parse(localStorage.getItem('ts_inquiries_db') || '[]');
-    inquiries.unshift(newLead);
-    localStorage.setItem('ts_inquiries_db', JSON.stringify(inquiries));
-
+    const baseUrl = getApiBaseUrl();
     try {
-        await fetch(`${API_BASE_URL}/inquiries/create/`, {
+        const res = await fetch(`${baseUrl}/inquiries/create/`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(newLead)
         });
-    } catch (e) {}
-
-    closeAddLeadModal();
-    event.target.reset();
-    showAdminToast(`🎉 Manual Lead for ${name} added successfully!`);
-    renderDashboard();
-    renderInquiriesTable();
+        if (res.ok) {
+            closeAddLeadModal();
+            event.target.reset();
+            showAdminToast(`🎉 Manual Lead for ${name} added successfully!`);
+            await fetchInquiriesFromApi();
+        } else {
+            showAdminToast('⚠️ Failed to save manual lead to server.');
+        }
+    } catch (e) {
+        console.error('API error adding manual lead:', e);
+        showAdminToast('⚠️ Network error adding manual lead.');
+    }
 }
 
 /* CSV Export */
 function exportLeadsCSV() {
-    const inquiries = JSON.parse(localStorage.getItem('ts_inquiries_db') || '[]');
-    if (inquiries.length === 0) {
+    if (currentInquiries.length === 0) {
         alert('No leads available to export.');
         return;
     }
 
     let csvContent = "data:text/csv;charset=utf-8,ID,Name,Phone,Email,Course,Type,Status,Date,Time,Notes\n";
-    inquiries.forEach(i => {
+    currentInquiries.forEach(i => {
         const row = [
             `"${i.id}"`,
             `"${(i.name || '').replace(/"/g, '""')}"`,
@@ -493,11 +471,12 @@ function exportLeadsCSV() {
 
 /* Placements Table Manager */
 async function renderPlacementsTable() {
+    const baseUrl = getApiBaseUrl();
     try {
-        const res = await fetch(`${API_BASE_URL}/placements/`);
+        const res = await fetch(`${baseUrl}/placements/`);
         if (res.ok) {
             const data = await res.json();
-            const formatted = data.map(p => ({
+            currentPlacements = data.map(p => ({
                 id: p.id,
                 name: p.name,
                 company: p.company,
@@ -505,25 +484,25 @@ async function renderPlacementsTable() {
                 package: p.package_lpa,
                 batch: p.batch
             }));
-            localStorage.setItem('ts_placements_db', JSON.stringify(formatted));
         }
-    } catch (e) {}
+    } catch (e) {
+        console.error('Error fetching placements from API:', e);
+    }
 
-    const placements = JSON.parse(localStorage.getItem('ts_placements_db') || '[]');
     const tbody = document.getElementById('placementsTableBody');
     if (!tbody) return;
 
-    if (placements.length === 0) {
+    if (currentPlacements.length === 0) {
         tbody.innerHTML = `<tr><td colspan="5" class="text-center p-4 text-muted">No placement records created.</td></tr>`;
         return;
     }
 
-    tbody.innerHTML = placements.map((p, idx) => `
+    tbody.innerHTML = currentPlacements.map((p, idx) => `
         <tr>
-            <td><strong>${p.name}</strong></td>
-            <td><i class="fa-solid fa-building text-primary"></i> <strong>${p.company}</strong></td>
-            <td><span class="chip">${p.role}</span></td>
-            <td><strong class="text-green">${p.package}</strong></td>
+            <td><strong>${escapeHtml(p.name)}</strong></td>
+            <td><i class="fa-solid fa-building text-primary"></i> <strong>${escapeHtml(p.company)}</strong></td>
+            <td><span class="chip">${escapeHtml(p.role)}</span></td>
+            <td><strong class="text-green">${escapeHtml(p.package)}</strong></td>
             <td>
                 <button class="btn-icon-sm delete" title="Remove Record" onclick="deletePlacement(${p.id || idx})">
                     <i class="fa-solid fa-trash-can"></i>
@@ -550,57 +529,65 @@ async function handleAddPlacement(event) {
         company: company,
         role: role,
         package_lpa: packageLpa,
-        package: packageLpa,
         batch: '2026 Batch'
     };
 
-    const placements = JSON.parse(localStorage.getItem('ts_placements_db') || '[]');
-    placements.unshift(newPlacement);
-    localStorage.setItem('ts_placements_db', JSON.stringify(placements));
-
+    const baseUrl = getApiBaseUrl();
     try {
-        await fetch(`${API_BASE_URL}/placements/`, {
+        const res = await fetch(`${baseUrl}/placements/`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(newPlacement)
         });
-    } catch (e) {}
-
-    event.target.reset();
-    showAdminToast(`🏆 Placement record for ${name} added!`);
-    renderPlacementsTable();
-    renderDashboard();
+        if (res.ok) {
+            event.target.reset();
+            showAdminToast(`🏆 Placement record for ${name} added!`);
+            await renderPlacementsTable();
+            renderDashboard();
+        } else {
+            showAdminToast('⚠️ Failed to save placement record on server.');
+        }
+    } catch (e) {
+        console.error('API error adding placement:', e);
+        showAdminToast('⚠️ Network error saving placement record.');
+    }
 }
 
 async function deletePlacement(id) {
     if (!confirm('Are you sure you want to remove this placement entry?')) return;
 
-    let placements = JSON.parse(localStorage.getItem('ts_placements_db') || '[]');
-    placements = placements.filter(p => p.id !== id);
-    localStorage.setItem('ts_placements_db', JSON.stringify(placements));
-
+    const baseUrl = getApiBaseUrl();
     try {
-        await fetch(`${API_BASE_URL}/placements/${id}/`, {
+        const res = await fetch(`${baseUrl}/placements/${id}/`, {
             method: 'DELETE'
         });
-    } catch (e) {}
-
-    showAdminToast('Placement entry removed.');
-    renderPlacementsTable();
-    renderDashboard();
+        if (res.ok) {
+            showAdminToast('Placement entry removed.');
+            await renderPlacementsTable();
+            renderDashboard();
+        } else {
+            showAdminToast('⚠️ Failed to delete placement record from server.');
+        }
+    } catch (e) {
+        console.error('API error deleting placement:', e);
+        showAdminToast('⚠️ Network error deleting placement record.');
+    }
 }
 
 /* Announcement Ticker Settings */
 async function loadTickerSettings() {
+    const baseUrl = getApiBaseUrl();
+    let text = '';
     try {
-        const res = await fetch(`${API_BASE_URL}/ticker/`);
+        const res = await fetch(`${baseUrl}/ticker/`);
         if (res.ok) {
             const data = await res.json();
-            if (data.text) localStorage.setItem('ts_ticker_text', data.text);
+            if (data.text) text = data.text;
         }
-    } catch (e) {}
+    } catch (e) {
+        console.error('Error fetching ticker text:', e);
+    }
 
-    const text = localStorage.getItem('ts_ticker_text') || '';
     const input = document.getElementById('tickerTextInput');
     if (input) input.value = text;
 }
@@ -608,18 +595,23 @@ async function loadTickerSettings() {
 async function handleSaveTicker(event) {
     event.preventDefault();
     const text = document.getElementById('tickerTextInput').value.trim();
-    if (text) {
-        localStorage.setItem('ts_ticker_text', text);
+    if (!text) return;
 
-        try {
-            await fetch(`${API_BASE_URL}/ticker/`, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ text: text })
-            });
-        } catch (e) {}
-
-        showAdminToast('📢 Announcement Ticker updated across website & Django DB!');
+    const baseUrl = getApiBaseUrl();
+    try {
+        const res = await fetch(`${baseUrl}/ticker/`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ text: text })
+        });
+        if (res.ok) {
+            showAdminToast('📢 Announcement Ticker updated across website & Django DB!');
+        } else {
+            showAdminToast('⚠️ Failed to update announcement ticker on server.');
+        }
+    } catch (e) {
+        console.error('API error updating ticker:', e);
+        showAdminToast('⚠️ Network error updating announcement ticker.');
     }
 }
 
@@ -647,13 +639,10 @@ function handleChangePasscode(event) {
 
 /* Reset / Reseed Database */
 function resetDatabaseToDefault() {
-    if (!confirm('⚠️ WARNING: This will reset all inquiries and placements to initial demo records. Continue?')) return;
-    localStorage.setItem('ts_inquiries_db', JSON.stringify(DEFAULT_SEED_INQUIRIES));
-    localStorage.setItem('ts_placements_db', JSON.stringify(DEFAULT_SEED_PLACEMENTS));
-    showAdminToast('🔄 Database reset to clean initial state.');
-    renderDashboard();
-    renderInquiriesTable();
+    if (!confirm('⚠️ WARNING: This will refresh inquiries from the production server. Continue?')) return;
+    fetchInquiriesFromApi();
     renderPlacementsTable();
+    showAdminToast('🔄 Admin dashboard refreshed from backend database.');
 }
 
 /* Utility Toast Helper */

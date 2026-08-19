@@ -1,0 +1,3 @@
+# Netlify Redirects for TS Software Solutions
+# Route API calls if using Netlify proxying to Django backend:
+# /api/*  https://your-backend-domain.com/api/:splat  200
