@@ -1,9 +1,10 @@
 /* ==========================================================================
-   TS SOFTWARE SOLUTIONS - ADMIN PORTAL LOGIC
+   TS SOFTWARE SOLUTIONS - ADMIN PORTAL LOGIC & DJANGO REST API SYNC
    Location: Ramnagar, Ananthapur, Andhra Pradesh
    ========================================================================== */
 
-// Default Seed Data if LocalStorage is Empty
+const API_BASE_URL = 'http://127.0.0.1:8000/api';
+
 const DEFAULT_SEED_INQUIRIES = [
     { id: 'LEAD-9041', name: 'Rajesh K. Varma', phone: '98480 22334', email: 'rajesh.varma@gmail.com', course: 'Python Full Stack Development', type: 'Free Demo Booking', status: 'new', date: 'Aug 18, 2026', time: '02:45 PM', notes: 'Interested in morning batch for Python & Django.' },
     { id: 'LEAD-8832', name: 'Anusha S. Reddy', phone: '94401 12233', email: 'anusha.reddy@yahoo.com', course: 'Java Full Stack Development', type: 'Contact Inquiry', status: 'contacted', date: 'Aug 17, 2026', time: '11:15 AM', notes: 'Spoke with counselor. Planning classroom join next Monday.' },
@@ -20,8 +21,6 @@ const DEFAULT_SEED_PLACEMENTS = [
 ];
 
 const DEFAULT_PASSCODE = 'tsadmin2026';
-
-// State Variables
 let currentPasscode = localStorage.getItem('ts_admin_passcode') || DEFAULT_PASSCODE;
 let activeTab = 'dashboard';
 
@@ -32,10 +31,10 @@ document.addEventListener('DOMContentLoaded', () => {
     initSidebar();
     initTabNavigation();
     initSearchAndFilters();
-    renderDashboard();
+    fetchInquiriesFromApi();
 });
 
-/* Initialize Database with Seed Data if Empty */
+/* Initialize Database in LocalStorage */
 function initDatabase() {
     if (!localStorage.getItem('ts_inquiries_db')) {
         localStorage.setItem('ts_inquiries_db', JSON.stringify(DEFAULT_SEED_INQUIRIES));
@@ -46,6 +45,33 @@ function initDatabase() {
     if (!localStorage.getItem('ts_ticker_text')) {
         localStorage.setItem('ts_ticker_text', '🚀 New Batches Starting This Week at Ramnagar, Ananthapur! Python Full Stack | Java | Software Testing | Data Science. Call +91 80080 66034 to Book Your Seat.');
     }
+}
+
+/* Sync with Django API helper */
+async function fetchInquiriesFromApi() {
+    try {
+        const res = await fetch(`${API_BASE_URL}/inquiries/`);
+        if (res.ok) {
+            const data = await res.json();
+            const formatted = data.map(item => ({
+                id: item.lead_id || item.id,
+                name: item.name,
+                phone: item.phone,
+                email: item.email,
+                course: item.course,
+                type: item.inquiry_type,
+                status: item.status,
+                date: item.date_str || new Date(item.created_at).toLocaleDateString(),
+                time: item.time_str || new Date(item.created_at).toLocaleTimeString(),
+                notes: item.notes
+            }));
+            localStorage.setItem('ts_inquiries_db', JSON.stringify(formatted));
+        }
+    } catch (e) {
+        console.log('ℹ️ Django backend offline, using LocalStorage data.');
+    }
+    renderDashboard();
+    renderInquiriesTable();
 }
 
 /* Authentication Gate Functions */
@@ -107,8 +133,6 @@ function initTabNavigation() {
         item.addEventListener('click', () => {
             const tabId = item.getAttribute('data-tab');
             switchTab(tabId);
-            
-            // Close mobile sidebar if open
             const sidebar = document.getElementById('adminSidebar');
             if (sidebar) sidebar.classList.remove('active');
         });
@@ -118,7 +142,6 @@ function initTabNavigation() {
 function switchTab(tabId) {
     activeTab = tabId;
 
-    // Update active nav link
     document.querySelectorAll('.admin-nav-item').forEach(item => {
         if (item.getAttribute('data-tab') === tabId) {
             item.classList.add('active');
@@ -127,7 +150,6 @@ function switchTab(tabId) {
         }
     });
 
-    // Update active panel
     document.querySelectorAll('.admin-tab-panel').forEach(panel => {
         if (panel.id === `tab-${tabId}`) {
             panel.classList.add('active');
@@ -136,7 +158,6 @@ function switchTab(tabId) {
         }
     });
 
-    // Trigger tab-specific renders
     if (tabId === 'dashboard') {
         renderDashboard();
     } else if (tabId === 'inquiries') {
@@ -157,7 +178,6 @@ function renderDashboard() {
     const newCount = inquiries.filter(i => i.status === 'new').length;
     const enrolledCount = inquiries.filter(i => i.status === 'enrolled').length;
 
-    // Update Metric Cards
     const totalEl = document.getElementById('metricTotalInquiries');
     const newEl = document.getElementById('metricNewLeads');
     const enrolledEl = document.getElementById('metricEnrolledCount');
@@ -168,14 +188,12 @@ function renderDashboard() {
     if (enrolledEl) enrolledEl.innerText = enrolledCount;
     if (placementsEl) placementsEl.innerText = placements.length;
 
-    // Update Sidebar Badge Count for New Leads
     const navBadge = document.getElementById('sidebarNewBadge');
     if (navBadge) {
         navBadge.innerText = newCount;
         navBadge.style.display = newCount > 0 ? 'inline-block' : 'none';
     }
 
-    // Render Recent 5 Inquiries on Dashboard
     const tbody = document.getElementById('recentInquiriesTableBody');
     if (!tbody) return;
 
@@ -229,14 +247,14 @@ function renderInquiriesTable() {
 
     let filtered = inquiries.filter(item => {
         const matchesSearch = !searchVal || 
-            item.name.toLowerCase().includes(searchVal) ||
-            item.phone.toLowerCase().includes(searchVal) ||
-            item.email.toLowerCase().includes(searchVal) ||
-            item.course.toLowerCase().includes(searchVal) ||
-            item.id.toLowerCase().includes(searchVal);
+            (item.name && item.name.toLowerCase().includes(searchVal)) ||
+            (item.phone && item.phone.toLowerCase().includes(searchVal)) ||
+            (item.email && item.email.toLowerCase().includes(searchVal)) ||
+            (item.course && item.course.toLowerCase().includes(searchVal)) ||
+            (item.id && item.id.toLowerCase().includes(searchVal));
 
         const matchesStatus = statusVal === 'all' || item.status === statusVal;
-        const matchesCourse = courseVal === 'all' || item.course.toLowerCase().includes(courseVal.toLowerCase());
+        const matchesCourse = courseVal === 'all' || (item.course && item.course.toLowerCase().includes(courseVal.toLowerCase()));
 
         return matchesSearch && matchesStatus && matchesCourse;
     });
@@ -264,7 +282,7 @@ function renderInquiriesTable() {
             </td>
             <td>
                 <div><strong>${escapeHtml(item.phone)}</strong></div>
-                <a href="https://wa.me/91${item.phone.replace(/[^0-9]/g,'')}" target="_blank" class="text-green font-size-sm">
+                <a href="https://wa.me/91${(item.phone || '').replace(/[^0-9]/g,'')}" target="_blank" class="text-green font-size-sm">
                     <i class="fa-brands fa-whatsapp"></i> Chat
                 </a>
             </td>
@@ -293,31 +311,55 @@ function renderInquiriesTable() {
 }
 
 /* Status Change Handler */
-function changeLeadStatus(id, newStatus) {
+async function changeLeadStatus(id, newStatus) {
+    // Local update
     const inquiries = JSON.parse(localStorage.getItem('ts_inquiries_db') || '[]');
     const lead = inquiries.find(i => i.id === id);
     if (lead) {
         lead.status = newStatus;
         localStorage.setItem('ts_inquiries_db', JSON.stringify(inquiries));
-        showAdminToast(`Status for ${lead.name} updated to '${newStatus.toUpperCase()}'.`);
-        renderDashboard();
-        renderInquiriesTable();
     }
+
+    // Django API PATCH
+    try {
+        await fetch(`${API_BASE_URL}/inquiries/${id}/`, {
+            method: 'PATCH',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ status: newStatus })
+        });
+    } catch (e) {
+        console.log('Django API offline, updated locally.');
+    }
+
+    showAdminToast(`Status for ${lead ? lead.name : id} updated to '${newStatus.toUpperCase()}'.`);
+    renderDashboard();
+    renderInquiriesTable();
 }
 
 /* Delete Lead */
-function deleteLead(id) {
+async function deleteLead(id) {
     if (!confirm(`Are you sure you want to delete lead ${id}?`)) return;
+
     let inquiries = JSON.parse(localStorage.getItem('ts_inquiries_db') || '[]');
     inquiries = inquiries.filter(i => i.id !== id);
     localStorage.setItem('ts_inquiries_db', JSON.stringify(inquiries));
+
+    // Django API DELETE
+    try {
+        await fetch(`${API_BASE_URL}/inquiries/${id}/`, {
+            method: 'DELETE'
+        });
+    } catch (e) {
+        console.log('Django API offline, deleted locally.');
+    }
+
     showAdminToast(`Lead ${id} deleted.`);
     renderDashboard();
     renderInquiriesTable();
 }
 
-/* View & Edit Lead Notes Modal */
-function viewLeadNotes(id) {
+/* View & Edit Lead Notes */
+async function viewLeadNotes(id) {
     const inquiries = JSON.parse(localStorage.getItem('ts_inquiries_db') || '[]');
     const lead = inquiries.find(i => i.id === id);
     if (!lead) return;
@@ -326,7 +368,17 @@ function viewLeadNotes(id) {
     if (note !== null) {
         lead.notes = note;
         localStorage.setItem('ts_inquiries_db', JSON.stringify(inquiries));
+
+        try {
+            await fetch(`${API_BASE_URL}/inquiries/${id}/`, {
+                method: 'PATCH',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ notes: note })
+            });
+        } catch (e) {}
+
         showAdminToast('Notes updated successfully.');
+        renderInquiriesTable();
     }
 }
 
@@ -339,7 +391,7 @@ function quickEditLead(id) {
     }
 }
 
-/* Manual Offline Lead Entry Modal */
+/* Manual Offline Lead Entry */
 function openAddLeadModal() {
     const modal = document.getElementById('addLeadModal');
     if (modal) modal.classList.add('active');
@@ -350,7 +402,7 @@ function closeAddLeadModal() {
     if (modal) modal.classList.remove('active');
 }
 
-function handleAddManualLead(event) {
+async function handleAddManualLead(event) {
     event.preventDefault();
     const name = document.getElementById('mLeadName').value.trim();
     const phone = document.getElementById('mLeadPhone').value.trim();
@@ -364,31 +416,47 @@ function handleAddManualLead(event) {
         return;
     }
 
-    const inquiries = JSON.parse(localStorage.getItem('ts_inquiries_db') || '[]');
+    const leadId = 'LEAD-' + Math.floor(1000 + Math.random() * 9000);
+    const dateStr = new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+    const timeStr = new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+
     const newLead = {
-        id: 'LEAD-' + Math.floor(1000 + Math.random() * 9000),
+        lead_id: leadId,
+        id: leadId,
         name: name,
         phone: phone,
         email: email,
         course: course,
+        inquiry_type: 'Walk-In / Manual Lead',
         type: 'Walk-In / Manual Lead',
         status: status,
-        date: new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }),
-        time: new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' }),
+        date: dateStr,
+        time: timeStr,
+        date_str: dateStr,
+        time_str: timeStr,
         notes: notes || 'Walk-in inquiry recorded manually by admin.'
     };
 
+    const inquiries = JSON.parse(localStorage.getItem('ts_inquiries_db') || '[]');
     inquiries.unshift(newLead);
     localStorage.setItem('ts_inquiries_db', JSON.stringify(inquiries));
+
+    try {
+        await fetch(`${API_BASE_URL}/inquiries/create/`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(newLead)
+        });
+    } catch (e) {}
+
     closeAddLeadModal();
     event.target.reset();
     showAdminToast(`🎉 Manual Lead for ${name} added successfully!`);
-
     renderDashboard();
     renderInquiriesTable();
 }
 
-/* CSV Export Functionality */
+/* CSV Export */
 function exportLeadsCSV() {
     const inquiries = JSON.parse(localStorage.getItem('ts_inquiries_db') || '[]');
     if (inquiries.length === 0) {
@@ -400,11 +468,11 @@ function exportLeadsCSV() {
     inquiries.forEach(i => {
         const row = [
             `"${i.id}"`,
-            `"${i.name.replace(/"/g, '""')}"`,
+            `"${(i.name || '').replace(/"/g, '""')}"`,
             `"${i.phone}"`,
             `"${i.email}"`,
             `"${i.course}"`,
-            `"${i.type || ''}"`,
+            `"${i.type || i.inquiry_type || ''}"`,
             `"${i.status}"`,
             `"${i.date}"`,
             `"${i.time || ''}"`,
@@ -424,7 +492,23 @@ function exportLeadsCSV() {
 }
 
 /* Placements Table Manager */
-function renderPlacementsTable() {
+async function renderPlacementsTable() {
+    try {
+        const res = await fetch(`${API_BASE_URL}/placements/`);
+        if (res.ok) {
+            const data = await res.json();
+            const formatted = data.map(p => ({
+                id: p.id,
+                name: p.name,
+                company: p.company,
+                role: p.role,
+                package: p.package_lpa,
+                batch: p.batch
+            }));
+            localStorage.setItem('ts_placements_db', JSON.stringify(formatted));
+        }
+    } catch (e) {}
+
     const placements = JSON.parse(localStorage.getItem('ts_placements_db') || '[]');
     const tbody = document.getElementById('placementsTableBody');
     if (!tbody) return;
@@ -441,7 +525,7 @@ function renderPlacementsTable() {
             <td><span class="chip">${p.role}</span></td>
             <td><strong class="text-green">${p.package}</strong></td>
             <td>
-                <button class="btn-icon-sm delete" title="Remove Record" onclick="deletePlacement(${idx})">
+                <button class="btn-icon-sm delete" title="Remove Record" onclick="deletePlacement(${p.id || idx})">
                     <i class="fa-solid fa-trash-can"></i>
                 </button>
             </td>
@@ -449,7 +533,7 @@ function renderPlacementsTable() {
     `).join('');
 }
 
-function handleAddPlacement(event) {
+async function handleAddPlacement(event) {
     event.preventDefault();
     const name = document.getElementById('pStudentName').value.trim();
     const company = document.getElementById('pCompany').value.trim();
@@ -461,46 +545,81 @@ function handleAddPlacement(event) {
         return;
     }
 
-    const placements = JSON.parse(localStorage.getItem('ts_placements_db') || '[]');
-    placements.unshift({
-        id: 'PLC-' + Math.floor(100 + Math.random() * 900),
+    const newPlacement = {
         name: name,
         company: company,
         role: role,
+        package_lpa: packageLpa,
         package: packageLpa,
         batch: '2026 Batch'
-    });
+    };
 
+    const placements = JSON.parse(localStorage.getItem('ts_placements_db') || '[]');
+    placements.unshift(newPlacement);
     localStorage.setItem('ts_placements_db', JSON.stringify(placements));
+
+    try {
+        await fetch(`${API_BASE_URL}/placements/`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(newPlacement)
+        });
+    } catch (e) {}
+
     event.target.reset();
     showAdminToast(`🏆 Placement record for ${name} added!`);
     renderPlacementsTable();
     renderDashboard();
 }
 
-function deletePlacement(index) {
+async function deletePlacement(id) {
     if (!confirm('Are you sure you want to remove this placement entry?')) return;
+
     let placements = JSON.parse(localStorage.getItem('ts_placements_db') || '[]');
-    placements.splice(index, 1);
+    placements = placements.filter(p => p.id !== id);
     localStorage.setItem('ts_placements_db', JSON.stringify(placements));
+
+    try {
+        await fetch(`${API_BASE_URL}/placements/${id}/`, {
+            method: 'DELETE'
+        });
+    } catch (e) {}
+
     showAdminToast('Placement entry removed.');
     renderPlacementsTable();
     renderDashboard();
 }
 
 /* Announcement Ticker Settings */
-function loadTickerSettings() {
+async function loadTickerSettings() {
+    try {
+        const res = await fetch(`${API_BASE_URL}/ticker/`);
+        if (res.ok) {
+            const data = await res.json();
+            if (data.text) localStorage.setItem('ts_ticker_text', data.text);
+        }
+    } catch (e) {}
+
     const text = localStorage.getItem('ts_ticker_text') || '';
     const input = document.getElementById('tickerTextInput');
     if (input) input.value = text;
 }
 
-function handleSaveTicker(event) {
+async function handleSaveTicker(event) {
     event.preventDefault();
     const text = document.getElementById('tickerTextInput').value.trim();
     if (text) {
         localStorage.setItem('ts_ticker_text', text);
-        showAdminToast('📢 Top Announcement Ticker updated across website!');
+
+        try {
+            await fetch(`${API_BASE_URL}/ticker/`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ text: text })
+            });
+        } catch (e) {}
+
+        showAdminToast('📢 Announcement Ticker updated across website & Django DB!');
     }
 }
 
@@ -537,7 +656,7 @@ function resetDatabaseToDefault() {
     renderPlacementsTable();
 }
 
-/* Utility Toast Helper for Admin */
+/* Utility Toast Helper */
 function showAdminToast(message) {
     const existing = document.querySelector('.toast-notification');
     if (existing) existing.remove();
@@ -555,7 +674,6 @@ function showAdminToast(message) {
     }, 4000);
 }
 
-/* Helper to prevent XSS in table displays */
 function escapeHtml(str) {
     if (!str) return '';
     return String(str)

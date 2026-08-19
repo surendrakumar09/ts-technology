@@ -607,27 +607,46 @@ function closeVideoModal() {
 }
 
 /* Form Submit Handling */
-/* Helper function to persist incoming leads for Admin Portal */
+/* Helper function to persist incoming leads for Admin Portal & Django Backend */
 function saveInquiryToLocalStorage(inquiryData) {
+    const leadId = 'LEAD-' + Math.floor(1000 + Math.random() * 9000);
+    const dateStr = new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+    const timeStr = new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+
+    const newLead = {
+        lead_id: leadId,
+        id: leadId,
+        name: inquiryData.name || 'Anonymous Student',
+        phone: inquiryData.phone || 'N/A',
+        email: inquiryData.email || 'N/A',
+        course: inquiryData.course || 'General Inquiry',
+        inquiry_type: inquiryData.type || 'Demo Request',
+        type: inquiryData.type || 'Demo Request',
+        status: 'new',
+        date: dateStr,
+        time: timeStr,
+        date_str: dateStr,
+        time_str: timeStr,
+        notes: inquiryData.notes || 'Submitted via public website form.'
+    };
+
+    // 1. Always save locally first for instant reactivity
     try {
         const existing = JSON.parse(localStorage.getItem('ts_inquiries_db') || '[]');
-        const newLead = {
-            id: 'LEAD-' + Math.floor(1000 + Math.random() * 9000),
-            name: inquiryData.name || 'Anonymous Student',
-            phone: inquiryData.phone || 'N/A',
-            email: inquiryData.email || 'N/A',
-            course: inquiryData.course || 'General Inquiry',
-            type: inquiryData.type || 'Demo Request',
-            status: 'new',
-            date: new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }),
-            time: new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' }),
-            notes: inquiryData.notes || 'Submitted via public website form.'
-        };
         existing.unshift(newLead);
         localStorage.setItem('ts_inquiries_db', JSON.stringify(existing));
     } catch (e) {
         console.error('Failed to save inquiry to localStorage', e);
     }
+
+    // 2. Post to Django REST API Server (http://127.0.0.1:8000/api/inquiries/create/)
+    fetch('http://127.0.0.1:8000/api/inquiries/create/', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(newLead)
+    }).then(res => res.json())
+      .then(data => console.log('✅ Synced with Django REST DB:', data))
+      .catch(err => console.log('ℹ️ Django backend offline, stored in LocalStorage fallback.', err));
 }
 
 /* Form Submit Handling */
